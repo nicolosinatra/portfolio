@@ -70,124 +70,86 @@ $(document).ready(function () {
   
   });
 
-// Sticky anni-progetti-menu con supporto a scroll interno
+// Anni dei progetti (pagina index): position: sticky in CSS.
+// Qui calcoliamo solo il "top" di ogni anno per impilarli sotto la navbar,
+// segnaliamo quali sono bloccati (per la linea sotto) e gestiamo il click.
 $(document).ready(function () {
+  const list = document.querySelector('.project-list');
+  if (!list) return;
 
-  function getFirstTop() {
-    if ($(window).width() >= 1024) return 55;
-    if ($(window).width() >= 600) return 53;
-    return 47;
+  const header = document.querySelector('.header-fixed');
+  const menu = document.getElementById('voci-menu');
+  const pageWrap = document.querySelector('.desktop-index');
+  const years = Array.from(list.querySelectorAll('.anni-progetti-menu'));
+  let stickyTops = [];
+
+  // contenitore di scroll attivo: su iOS mobile è .main-index-progetti, altrimenti la finestra
+  function getScroller() {
+    return document.body.classList.contains('use-inner-scroll')
+      ? document.querySelector('.main-index-progetti')
+      : null; // null = window
   }
 
-  const $anniProgettiMenu = $(".anni-progetti-menu");
-  const offsets = [];
-  let headerHeight = 0;
-
-  // ritorna il container di scroll attivo (window oppure elemento interno .main-index-progetti)
-  function getScrollContainer() {
-    return $('body').hasClass('use-inner-scroll') ? $('.main-index-progetti') : $(window);
+  function getScrollTop(scroller) {
+    return scroller ? scroller.scrollTop : (window.pageYOffset || document.documentElement.scrollTop);
   }
 
- // calcola offsets relativi al container scelto
-  function computeOffsets($container) {
-    offsets.length = 0;
-    $anniProgettiMenu.each(function(i, h) {
-      const $h = $(h);
-      let top;
-      if ($container.length && $container[0] !== window) {
-        // posizione relativa allo scroll interno: offset dell'elemento dentro il container + scrollTop del container
-        top = $h.offset().top - $container.offset().top + $container.scrollTop();
-      } else {
-        top = $h.offset().top;
-      }
-      // arrotondo per maggiore stabilità su mobile
-      offsets.push({ el: h, top: Math.round(top), index: i });
-    });
-    headerHeight = $($anniProgettiMenu[0]).outerHeight(true) || 0;
-  }
-
-  // handler principale che usa il container di scroll corrente
-  function createScrollHandler($container) {
-    return function() {
-      const scrollY = ($container[0] === window) ? $(window).scrollTop() : $container.scrollTop();
-      let fixedCount = 0;
-
-      offsets.forEach(function(item) {
-        const $el = $(item.el);
-        const topCumulative = fixedCount === 0 ? getFirstTop() : getFirstTop() + fixedCount * headerHeight;
-
-        // confronto corretto: non sottrarre due volte headerHeight
-        if ((scrollY > 100) && (scrollY >= item.top - topCumulative)) {
-          $el.addClass("fixed").css({ top: topCumulative + "px" });
-          fixedCount++;
-        } else {
-          $el.removeClass("fixed").css({ top: "" });
-        }
-      });
-    };
-  }
-
-  let $currentContainer = getScrollContainer();
-  let scrollHandler = null;
-
-  function attach() {
-    // rimuovo handler precedente
-    if ($currentContainer) $currentContainer.off('.stickyProgetti');
-    // aggiorno container e offsets
-    $currentContainer = getScrollContainer();
-    computeOffsets($currentContainer);
-    // creo e attacco
-    scrollHandler = createScrollHandler($currentContainer);
-    $currentContainer.on('scroll.stickyProgetti', scrollHandler);
-    // trigger iniziale per posizionare correttamente
-    scrollHandler();
-  }
-
-  // ricalcola on resize e riattacca
-  $(window).on('resize.stickyProgetti', function() {
-    // ricalcolo offsets rispetto al container corrente
-    computeOffsets($currentContainer);
-    if (scrollHandler) scrollHandler();
-  });
-
-  // osserva cambi di classe su body (utile quando enableNoScrollIfMobile aggiunge/rimuove .use-inner-scroll)
-  const mo = new MutationObserver(function(muts) {
-    muts.forEach(function(m) {
-      if (m.attributeName === 'class') {
-        // riattacca se cambia il container di scroll
-        const newContainer = getScrollContainer();
-        if (newContainer[0] !== $currentContainer[0]) attach();
-      }
-    });
-  });
-  mo.observe(document.body, { attributes: true });
-
-  // inizializza
-  attach();
-
-  // gestione click (smooth scroll) rimane identica
-  $anniProgettiMenu.on("click", function() {
-    const targetId = $(this).data("target");
-    if (targetId) {
-      let totalStickyHeight = 0;
-      $(".anni-progetti-menu.fixed").each(function() {
-        totalStickyHeight += $(this).outerHeight(true);
-      });
-
-      // se il container è interno, scrolliamo quel container; altrimenti la finestra
-      if ($currentContainer[0] === window) {
-        const targetOffset = $("#" + targetId).offset().top - totalStickyHeight - 15;
-        $("html, body").animate({ scrollTop: targetOffset }, 500);
-      } else {
-        const targetOffset = $("#" + targetId).offset().top - $currentContainer.offset().top - totalStickyHeight + $currentContainer.scrollTop() - 15;
-        $currentContainer.animate({ scrollTop: targetOffset }, 500);
-      }
+  function layout() {
+    // misura la navbar solo a menù chiuso (aperto è più alta)
+    if (header && !(menu && menu.classList.contains('open'))) {
+      const h = Math.round(header.getBoundingClientRect().height);
+      pageWrap.style.setProperty('--index-header-h', h + 'px');
     }
-    $(this).removeClass("fixed").css({ top: "" });
-  });
+    const base = parseFloat(getComputedStyle(pageWrap).getPropertyValue('--index-header-h')) || 0;
 
+    let top = base;
+    stickyTops = years.map(function (el) {
+      const t = top;
+      el.style.top = t + 'px';
+      top += el.offsetHeight;
+      return t;
+    });
+    updateStuck();
+  }
+
+  function updateStuck() {
+    const scrolled = getScrollTop(getScroller()) > 0;
+    years.forEach(function (el, i) {
+      const stuck = scrolled && el.getBoundingClientRect().top <= stickyTops[i] + 1;
+      el.classList.toggle('is-stuck', stuck);
+    });
+  }
+
+  // gli eventi di scroll non risalgono il DOM: in fase di capture li prendiamo
+  // sia dalla finestra sia da .main-index-progetti
+  let ticking = false;
+  document.addEventListener('scroll', function () {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () { ticking = false; updateStuck(); });
+  }, { capture: true, passive: true });
+
+  window.addEventListener('resize', layout);
+  window.addEventListener('load', layout);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+  layout();
+
+  // click su un anno: porta il primo progetto di quell'anno subito sotto l'anno bloccato
+  years.forEach(function (el, i) {
+    el.addEventListener('click', function () {
+      const first = el.nextElementSibling && el.nextElementSibling.classList.contains('project')
+        ? el.nextElementSibling
+        : el;
+      const scroller = getScroller();
+      const current = getScrollTop(scroller);
+      const viewTop = scroller ? scroller.getBoundingClientRect().top : 0;
+      const target = Math.max(0, Math.round(
+        first.getBoundingClientRect().top - viewTop + current - (stickyTops[i] + el.offsetHeight)
+      ));
+      (scroller || window).scrollTo({ top: target, behavior: 'smooth' });
+    });
+  });
 });
-// ...existing code...
 
 
 const page = document.body.dataset.page || '';
@@ -287,11 +249,3 @@ function setAppHeight() {
 window.addEventListener('resize', setAppHeight);
 setAppHeight();
 
-
-    
-function setAppHeight() {
-  document.documentElement.style.setProperty('--app-height', `${window.innerHeight}px`);
-}
-
-window.addEventListener('resize', setAppHeight);
-setAppHeight();

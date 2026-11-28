@@ -1007,7 +1007,8 @@ body[data-page="home"] canvas {
 .desktop-index {
   position: relative;
   min-height: var(--app-height);
-  padding: 80px 0 0;
+  /* il primo anno parte subito sotto la navbar (altezza misurata in JS) */
+  padding: var(--index-header-h, 55px) 0 0;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -1148,24 +1149,28 @@ body[data-page="home"] canvas {
   border-bottom: var(--color-dark) solid 1px;
 }
 
-.anni-progetti-container {
-  width: 100%;
-  box-sizing: border-box;
-}
-
+/* Anni: sticky (restano nel flusso, quindi niente salti di layout).
+   Il valore di "top" di ciascun anno viene calcolato in JS per impilarli. */
 .anni-progetti-menu {
+  position: -webkit-sticky;
+  position: sticky;
+  top: var(--index-header-h, 55px);
+  z-index: 5;
+  margin: 0;
+  background-color: var(--color-background);
   border-top: var(--color-dark) solid 1px;
   padding: 15px var(--margin-oriz-large) 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.project-list .anni-progetti-container:first-child .anni-progetti-menu {
-    border-top: none;
-    position: fixed;
-    left: 0; 
-    right:0;
-    top: 55px;
-    padding-left: var(--margin-oriz-large);
-    padding-right: var(--margin-oriz-large);
+/* linea sotto l'anno quando è bloccato (box-shadow: non cambia l'altezza) */
+.anni-progetti-menu.is-stuck {
+  box-shadow: 0 1px 0 var(--color-dark);
+}
+
+.project-list .anni-progetti-menu:first-child {
+  border-top: none;
 }
 
 .last-project {
@@ -1184,7 +1189,7 @@ body[data-page="home"] canvas {
 /* -------------------------------------- TABLET: max-width 1024px */
 @media (max-width: 1024px) {
   .desktop-index {
-    padding: 70px 0 0;
+    padding-top: var(--index-header-h, 53px);
   }
 
   /* .filters {
@@ -1248,12 +1253,6 @@ body[data-page="home"] canvas {
     padding: 10px var(--margin-oriz-medium) 0;
   }
 
-  .project-list .anni-progetti-container:first-child .anni-progetti-menu {
-    top: 53px;
-    padding-left: var(--margin-oriz-medium);
-    padding-right: var(--margin-oriz-medium);
-  }
-
   .last-project {
     padding-bottom: 20px;
   }
@@ -1262,9 +1261,9 @@ body[data-page="home"] canvas {
 
 /* -------------------------------------- MOBILE: max-width 600px */
 @media (max-width: 600px) {
+  /* niente overflow qui: creerebbe un contenitore di scroll e romperebbe lo sticky degli anni */
   .desktop-index {
-    padding: 60px 0 0;
-    overflow: scroll;
+    padding-top: var(--index-header-h, 47px);
   }
 
   /* iOS: usa scroll interno per evitare che Safari nasconda la UI durante lo scroll */
@@ -1328,12 +1327,6 @@ body[data-page="home"] canvas {
 
   .anni-progetti-menu {
     padding: 10px var(--margin-oriz-small) 0;
-  } 
-
-  .project-list .anni-progetti-container:first-child .anni-progetti-menu {
-    top: 47px;
-    padding-left: var(--margin-oriz-small);
-    padding-right: var(--margin-oriz-small);
   }
 }
 
