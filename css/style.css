@@ -1388,17 +1388,12 @@ h3.about{
   background-color: var(--color-dark);
 }
 
-/* Riga link: CV / Portfolio + Instagram / LinkedIn, mail sotto */
-.about-links {
-  gap: 1.5em;
-  /* il blocco è largo quanto la riga più lunga (la mail) */
-  width: fit-content;
-  align-self: flex-start;
-}
-
+/* Riga link: CV / Portfolio / Mail + LinkedIn / Instagram */
 .links-row {
   display: flex;
-  gap: 48px;
+  flex-wrap: wrap; /* se non c'è spazio, il secondo blocco va sotto */
+  gap: 1.5em 48px;
+  align-items: flex-end; /* colonne allineate in basso */
 }
 
 .links-col {
