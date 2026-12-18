@@ -51,17 +51,27 @@
     --margin-vert-medium: 90px; /* Margine verticale medio */
     --margin-vert-large: 100px;  /* Margine verticale grande */
 
-    --spacing-new-section-large: 70px;  /* Spaziatura per nuove sezioni grande */
-    --spacing-new-section-medium: 40px; /* Spaziatura per nuove sezioni media */
-    --spacing-new-section-small: 20px;  /* Spaziatura per nuove sezioni piccola */
+    /* Ritmo verticale delle schede progetto (desktop / tablet / mobile).
+       Gerarchia: stacco tra sezioni > tra blocchi > titolo→contenuto > testo */
+    --spacing-section-break-large: 140px;  /* sopra il titolo di una nuova sezione */
+    --spacing-section-break-medium: 80px;
+    --spacing-section-break-small: 56px;
 
-    --spacing-element-visivi-large: 100px;  /* Spaziatura tra elementi visivi grande */
-    --spacing-element-visivi-medium: 50px;  /* Spaziatura tra elementi visivi media */
-    --spacing-element-visivi-small: 32px;   /* Spaziatura tra elementi visivi piccola */  
+    --spacing-block-large: 80px;   /* tra un blocco e il successivo nella stessa sezione */
+    --spacing-block-medium: 48px;
+    --spacing-block-small: 32px;
 
-    --spacing-text-large: 15px;  /* Spaziatura per nuove sezioni grande */
-    --spacing-text-medium: 10px; /* Spaziatura per nuove sezioni media */
-    --spacing-text-small: 2px;  /* Spaziatura per nuove sezioni piccola */
+    --spacing-title-content-large: 50px;  /* tra il titolo di sezione e il suo primo contenuto */
+    --spacing-title-content-medium: 32px;
+    --spacing-title-content-small: 24px;
+
+    --spacing-element-visivi-large: 100px;  /* distanze orizzontali e interne tra elementi visivi */
+    --spacing-element-visivi-medium: 50px;
+    --spacing-element-visivi-small: 32px;
+
+    --spacing-text-large: 15px;  /* tra testi e tra elementi strettamente collegati */
+    --spacing-text-medium: 10px;
+    --spacing-text-small: 10px;
   }
 
 /* Default: Desktop */
@@ -101,15 +111,21 @@ p {
 }
 
 
-/* Padding bottom new-section */
-.pad-bottom-section{
-  padding-bottom: var(--spacing-new-section-large);
+/* Titolo di nuova sezione: grande stacco sopra; il primo contenuto
+   dopo il titolo gli resta più vicino (vedi regola .section-heading + *) */
+.section-heading{
+  padding-top: var(--spacing-section-break-large);
   box-sizing: border-box;
 }
 
-/* Padding top new-section */
-.pad-top-section{
-  padding-top: var(--spacing-new-section-large);
+/* Padding tra blocchi della stessa sezione */
+.pad-top-block{
+  padding-top: var(--spacing-block-large);
+  box-sizing: border-box;
+}
+
+.pad-bottom-block{
+  padding-bottom: var(--spacing-block-large);
   box-sizing: border-box;
 }
 
@@ -122,18 +138,6 @@ p {
 /* Padding bottom text */
 .pad-bottom-text{
   padding-bottom: var(--spacing-text-large);
-  box-sizing: border-box;
-}
-
-/* Padding inferiore 100px */
-.pad-bottom-elementi-visivi{
-  padding-bottom: var(--spacing-element-visivi-large);
-  box-sizing: border-box;
-}
-
-/* Padding superiore 100px */
-.pad-top-elementi-visivi{
-  padding-top: var(--spacing-element-visivi-large);
   box-sizing: border-box;
 }
 
@@ -168,12 +172,16 @@ p {
     font-size: 16px;
   }
 
-  .pad-bottom-section{
-    padding-bottom: var(--spacing-new-section-medium);
+  .section-heading{
+    padding-top: var(--spacing-section-break-medium);
   }
 
-  .pad-top-section{
-    padding-top: var(--spacing-new-section-medium);
+  .pad-top-block{
+    padding-top: var(--spacing-block-medium);
+  }
+
+  .pad-bottom-block{
+    padding-bottom: var(--spacing-block-medium);
   }
 
   .pad-bottom-text{
@@ -182,14 +190,6 @@ p {
 
   .pad-top-text{
     padding-top: var(--spacing-text-medium);
-  }
-
-  .pad-bottom-elementi-visivi{
-    padding-bottom: var(--spacing-element-visivi-medium);
-  }
-
-  .pad-top-elementi-visivi{
-    padding-top: var(--spacing-element-visivi-medium);
   }
 
   .gap{
@@ -223,12 +223,16 @@ p {
     font-size: 16px;
   }
 
-  .pad-bottom-section{
-    padding-bottom: var(--spacing-new-section-small);
+  .section-heading{
+    padding-top: var(--spacing-section-break-small);
   }
 
-  .pad-top-section{
-    padding-top: var(--spacing-new-section-small);
+  .pad-top-block{
+    padding-top: var(--spacing-block-small);
+  }
+
+  .pad-bottom-block{
+    padding-bottom: var(--spacing-block-small);
   }
 
   .pad-bottom-text{
@@ -239,20 +243,46 @@ p {
     padding-top: var(--spacing-text-small);
   }
 
-  .pad-bottom-elementi-visivi{
-    padding-bottom: var(--spacing-element-visivi-small);
-  }
-
-  .pad-top-elementi-visivi{
-    padding-top: var(--spacing-element-visivi-small);
-  }
-
   .gap{
     gap: var(--gutter-small);
   }
 
   .gap-text {
     gap: var(--spacing-text-small);
+  }
+}
+
+/* Primo contenuto dopo un titolo di sezione: più vicino al titolo che al
+   blocco precedente (sovrascrive pad-top-block e simili, quindi va dopo) */
+.section-heading + *{
+  padding-top: var(--spacing-title-content-large);
+}
+
+/* Righe successive di una stessa griglia di immagini: stessa distanza
+   delle colonne, così la griglia resta uniforme */
+.pad-top-gutter{
+  padding-top: var(--gutter-large);
+  box-sizing: border-box;
+}
+
+@media (max-width: 1024px) {
+  .section-heading + *{
+    padding-top: var(--spacing-title-content-medium);
+  }
+
+  .pad-top-gutter{
+    padding-top: var(--gutter-medium);
+  }
+}
+
+@media (max-width: 600px) {
+  .section-heading + *{
+    padding-top: var(--spacing-title-content-small);
+  }
+
+  /* su mobile le immagini sono impilate: righe = distanza tra blocchi */
+  .pad-top-gutter{
+    padding-top: var(--spacing-block-small);
   }
 }
 
@@ -688,6 +718,7 @@ img{
 .backtotop {
   text-align: left;
   margin-left: var(--margin-oriz-large);
+  padding-top: var(--spacing-section-break-large); /* fine contenuti = stacco di sezione */
   padding-bottom: 80px;
 }
 
@@ -824,6 +855,7 @@ img{
 
   .backtotop {
     margin-left: var(--margin-oriz-medium);
+    padding-top: var(--spacing-section-break-medium);
     padding-bottom: 60px; 
   }
 
@@ -898,13 +930,16 @@ img{
     height: 30px;
   }
 
+  /* immagini affiancate impilate: stessa distanza dei blocchi,
+     così non sembrano più vicine tra loro che all'immagine sopra */
   .img-affiancate{
     flex-direction: column;
-    gap: var(--spacing-new-section-small);
+    gap: var(--spacing-block-small);
   }
 
   .backtotop {
     margin-left: var(--margin-oriz-small);
+    padding-top: var(--spacing-section-break-small);
     padding-bottom: 60px; 
   }
 }
@@ -1831,6 +1866,12 @@ h3.about{
     grid-column: 1 / -1;
   }
 
+  /* più spazio tra una riga e la successiva, così la didascalia
+     resta visivamente legata alla riga a cui si riferisce */
+  .loghi-e-ref-PO + .loghi-e-ref-PO{
+    padding-top: var(--spacing-element-visivi-small);
+  }
+
 }
 
 /* -------------------------------------- MOBILE: max-width 600px */
@@ -1839,11 +1880,6 @@ h3.about{
     column-gap: var(--spacing-element-visivi-small);
   }
 
-  /* più spazio tra una riga e la successiva, così la didascalia
-     resta visivamente legata alla riga a cui si riferisce */
-  .loghi-e-ref-PO + .loghi-e-ref-PO{
-    padding-top: var(--spacing-element-visivi-small);
-  }
 
 }
 
