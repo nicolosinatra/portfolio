@@ -456,6 +456,19 @@ img{
   padding: 0;
 }
 
+/* Titoli lunghi da tenere su una riga (es. HERITAGE FLOW, largo ~7 volte
+   la dimensione del font): leggermente più piccoli del 13vw standard */
+.project-title.title-una-riga {
+  font-size: 11vw;
+  white-space: nowrap;
+}
+
+@media (max-width: 1024px) {
+  .project-title.title-una-riga {
+    font-size: 12.5vw;
+  }
+}
+
 .project-desc {
   margin: 0;
 }
