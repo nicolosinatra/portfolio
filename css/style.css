@@ -1769,19 +1769,66 @@ h3.about{
 /* ---------------------------------------------------------------------------- FOMM QUELL ------------------------------------------------------------------------------ */
 
 .loghi-e-ref-PO{
-  align-items: center;
+  align-items: stretch; /* la colonna del logo è alta quanto l'immagine */
   gap: var(--spacing-element-visivi-large);
   flex-direction: row;
 }
 
+/* Logo centrato in verticale rispetto all'immagine, didascalia in basso:
+   le due righe 1fr sono sempre uguali, quindi il logo resta al centro esatto */
 .loghi-e-ref-PO .contenuto-visivo{
   width: 65%;
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+}
+
+.loghi-e-ref-PO .contenuto-visivo svg{
+  grid-row: 2;
+}
+
+/* Stesso spicchio in tutti e tre i loghi: Delta e Cremona sono larghi 9 spicchi
+   (100% della colonna), Sorgente 8 spicchi → 8/9 della larghezza */
+.loghi-e-ref-PO .contenuto-visivo svg.logo-8-moduli{
+  width: calc(100% * 8 / 9);
+}
+
+.loghi-e-ref-PO .contenuto-visivo .label{
+  grid-row: 3;
+  align-self: end;
 }
 
 /* -------------------------------------- TABLET: max-width 1024px */
 @media (max-width: 1024px) {
+  /* Cartina + logo sulla stessa riga, didascalia sotto entrambi
+     (prima della riga successiva). Colonne nelle stesse proporzioni
+     del desktop: 100% immagine / 65% logo */
   .loghi-e-ref-PO{
-    gap: var(--spacing-element-visivi-medium);
+    display: grid;
+    grid-template-columns: minmax(0, 100fr) minmax(0, 65fr);
+    column-gap: var(--spacing-element-visivi-medium);
+    row-gap: var(--spacing-text-large);
+    align-items: center; /* logo centrato in verticale sulla cartina */
+  }
+
+  /* il contenitore del logo "sparisce": logo e didascalia diventano
+     celle della griglia */
+  .loghi-e-ref-PO .contenuto-visivo{
+    display: contents;
+  }
+
+  .loghi-e-ref-PO .contenuto-visivo-full{
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .loghi-e-ref-PO .contenuto-visivo svg{
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .loghi-e-ref-PO .contenuto-visivo .label{
+    grid-row: 2;
+    grid-column: 1 / -1;
   }
 
 }
@@ -1789,7 +1836,13 @@ h3.about{
 /* -------------------------------------- MOBILE: max-width 600px */
 @media (max-width: 600px) {
   .loghi-e-ref-PO{
-    gap: var(--spacing-element-visivi-small);
+    column-gap: var(--spacing-element-visivi-small);
+  }
+
+  /* più spazio tra una riga e la successiva, così la didascalia
+     resta visivamente legata alla riga a cui si riferisce */
+  .loghi-e-ref-PO + .loghi-e-ref-PO{
+    padding-top: var(--spacing-element-visivi-small);
   }
 
 }
